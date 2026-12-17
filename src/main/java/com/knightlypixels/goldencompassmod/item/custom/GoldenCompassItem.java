@@ -1,5 +1,6 @@
 package com.knightlypixels.goldencompassmod.item.custom;
 
+import com.knightlypixels.goldencompassmod.client.GoldenCompassScreenOpener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +15,14 @@ public class GoldenCompassItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(
+            Level level,
+            Player player,
+            InteractionHand hand) {
+
+        if (level.isClientSide()) {
+            GoldenCompassScreenOpener.open();
+        }
 
         ItemStack stack = player.getItemInHand(hand);
 
