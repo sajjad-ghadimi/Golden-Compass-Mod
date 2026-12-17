@@ -1,11 +1,11 @@
 package com.knightlypixels.goldencompassmod.client;
 
-import com.knightlypixels.goldencompassmod.client.GoldenCompassScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 
 public class GoldenCompassScreenOpener {
 
-    public static void open() {
-        Minecraft.getInstance().setScreen(new GoldenCompassScreen());
+    public static void open(ItemStack compassStack) {
+        Minecraft.getInstance().setScreen(new GoldenCompassScreen(compassStack));
     }
 }

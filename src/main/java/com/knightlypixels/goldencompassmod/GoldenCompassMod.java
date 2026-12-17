@@ -1,6 +1,7 @@
 package com.knightlypixels.goldencompassmod;
 
-import com.knightlypixels.goldencompassmod.item.ModItems;
+import com.knightlypixels.goldencompassmod.components.ModDataComponents;
+import com.knightlypixels.goldencompassmod.items.ModItems;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -70,6 +71,8 @@ public class GoldenCompassMod {
         modEventBus.addListener(this::commonSetup);
 
         ModItems.register(modEventBus);
+
+        ModDataComponents.register(modEventBus);
 
         // Register the Deferred Register to the mod event bus so blocks get registered
         BLOCKS.register(modEventBus);
