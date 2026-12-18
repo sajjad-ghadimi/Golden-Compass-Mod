@@ -103,28 +103,71 @@ public class GoldenCompassScreen extends Screen {
 
                     int size = data.getOverworldList().size();
                     for(int i = 0; i < size; i++){
+                        Waypoint waypoint = data.getOverworldList().get(i);
+                        String distance;
+                        if (waypoint.position().dimension().equals(player.level().dimension())) {
+                            BlockPos playerPos = player.blockPosition();
+                            int x = playerPos.getX();
+                            int y = playerPos.getY();
+                            int z = playerPos.getZ();
+                            BlockPos waypointPos = waypoint.position().pos();
+                            int xpos = waypointPos.getX();
+                            int ypos = waypointPos.getY();
+                            int zpos = waypointPos.getZ();
+                            distance = String.valueOf((int) Math.ceil(Math.sqrt(Math.pow(x - xpos, 2) + Math.pow(y - ypos, 2) + Math.pow(z - zpos, 2))));
+                        }else{
+                            distance = "N/A";
+                        }
                         this.addRenderableWidget(
-                                Button.builder(Component.literal(data.getOverworldList().get(i).name()), button -> {
-                            //this will set the compass to show that location and other information
-                        }).bounds(centerX - 50, 125 + i * 25, 100, 20).build());
+                                new WaypointButton(centerX - 50, 125 + i * 25, 100, 20, data.getOverworldList().get(i).name(), waypoint, distance, null));
                     }
 
         }else if(selectedTab == 1){
+
             int size = data.getNetherList().size();
             for(int i = 0; i < size; i++){
+                Waypoint waypoint = data.getNetherList().get(i);
+                String distance;
+                if (waypoint.position().dimension().equals(player.level().dimension())) {
+                    BlockPos playerPos = player.blockPosition();
+                    int x = playerPos.getX();
+                    int y = playerPos.getY();
+                    int z = playerPos.getZ();
+                    BlockPos waypointPos = waypoint.position().pos();
+                    int xpos = waypointPos.getX();
+                    int ypos = waypointPos.getY();
+                    int zpos = waypointPos.getZ();
+                    distance = String.valueOf((int) Math.ceil(Math.sqrt(Math.pow(x - xpos, 2) + Math.pow(y - ypos, 2) + Math.pow(z - zpos, 2))));
+                }else{
+                    distance = "N/A";
+                }
                 this.addRenderableWidget(
-                        Button.builder(Component.literal(data.getNetherList().get(i).name()), button -> {
-                            //this will set the compass to show that location and information
-                        }).bounds(centerX - 50, 125 + i * 25, 100, 20).build());
+                        new WaypointButton(centerX - 50, 125 + i * 25, 100, 20, data.getNetherList().get(i).name(), waypoint, distance, null));
             }
+
         }else if(selectedTab == 2){
+
             int size = data.getEndList().size();
             for(int i = 0; i < size; i++){
+                Waypoint waypoint = data.getEndList().get(i);
+                String distance;
+                if (waypoint.position().dimension().equals(player.level().dimension())) {
+                    BlockPos playerPos = player.blockPosition();
+                    int x = playerPos.getX();
+                    int y = playerPos.getY();
+                    int z = playerPos.getZ();
+                    BlockPos waypointPos = waypoint.position().pos();
+                    int xpos = waypointPos.getX();
+                    int ypos = waypointPos.getY();
+                    int zpos = waypointPos.getZ();
+                    distance = String.valueOf((int) Math.ceil(Math.sqrt(Math.pow(x - xpos, 2) + Math.pow(y - ypos, 2) + Math.pow(z - zpos, 2))));
+                }else{
+                    distance = "N/A";
+                }
                 this.addRenderableWidget(
-                        Button.builder(Component.literal(data.getEndList().get(i).name()), button -> {
-                            //this will set the compass to show that location and information
-                        }).bounds(centerX - 50, 125 + i * 25, 100, 20).build());
+                        new WaypointButton(centerX - 50, 125 + i * 25, 100, 20, data.getEndList().get(i).name(), waypoint, distance, null));
             }
+
         }
 
     }
