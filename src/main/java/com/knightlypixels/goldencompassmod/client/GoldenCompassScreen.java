@@ -15,17 +15,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import com.knightlypixels.goldencompassmod.waypoint.WaypointManager;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class GoldenCompassScreen extends Screen {
 
     private final ItemStack compassStack;
-
-    Minecraft minecraft = Minecraft.getInstance();
-    Player player = minecraft.player;
 
     private int selectedTab = 0;
 
@@ -80,11 +77,15 @@ public class GoldenCompassScreen extends Screen {
     }
 
     private void refreshContent() {
-        clearWidgets();
-        init();
+        rebuildWidgets();
     }
 
     private void addContentButtons() {
+
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+
+        if (player == null) return;
 
         GoldenCompassComponent data = compassStack.getOrDefault(
                 ModDataComponents.GOLDEN_COMPASS_DATA.get(),
@@ -95,7 +96,7 @@ public class GoldenCompassScreen extends Screen {
 
         this.addRenderableWidget(
                 Button.builder(Component.literal("Add Waypoint"), button -> {
-                    openWaypointInput();
+                        openWaypointInput();
                 }).bounds(centerX - 50, 100, 100, 20).build()
         );
 
@@ -184,14 +185,7 @@ public class GoldenCompassScreen extends Screen {
 
         int centerX = this.width / 2;
 
-        waypointNameInput = new EditBox(
-                this.font,
-                centerX - 100,
-                100,
-                200,
-                20,
-                Component.literal("Waypoint Name")
-        );
+        waypointNameInput = new EditBox(this.font, centerX - 100, 100, 200, 20, Component.literal("Waypoint Name"));
 
         waypointNameInput.setMaxLength(32);
 
@@ -202,22 +196,17 @@ public class GoldenCompassScreen extends Screen {
 
                     String name = waypointNameInput.getValue().trim();
 
-                    if (name.isEmpty()) {
-                        inputError = "Name cannot be empty!";
+                    if (!saveWaypoint(name)) {
                         return;
                     }
-
-                    saveWaypoint(name);
 
                     showingWaypointInput = false;
                     inputError = "";
 
                     refreshContent();
 
-                }).bounds(centerX - 100, 130, 95, 20).build()
-        );
+                }).bounds(centerX - 100, 130, 95, 20).build());
 
-        // Cancel Button
         this.addRenderableWidget(
                 Button.builder(Component.literal("Cancel"), button -> {
 
@@ -226,22 +215,23 @@ public class GoldenCompassScreen extends Screen {
 
                     refreshContent();
 
-                }).bounds(centerX + 5, 130, 95, 20).build()
-        );
+                }).bounds(centerX + 5, 130, 95, 20).build());
     }
 
-    private void saveWaypoint(String name) {
+    private boolean saveWaypoint(String name) {
+
+        if (name.isBlank()) {
+            inputError = "Waypoint name cannot be empty!";
+            return false;
+        }
 
         Player player = Minecraft.getInstance().player;
-        if (player == null) return;
+        if (player == null) return false;
 
         BlockPos position = player.blockPosition();
         ResourceKey<Level> dimension = player.level().dimension();
 
-        Waypoint waypoint = new Waypoint(
-                name,
-                GlobalPos.of(dimension, position)
-        );
+        Waypoint waypoint = new Waypoint(name, GlobalPos.of(dimension, position));
 
         GoldenCompassComponent data = compassStack.getOrDefault(ModDataComponents.GOLDEN_COMPASS_DATA.get(), GoldenCompassComponent.EMPTY);
 
@@ -255,18 +245,15 @@ public class GoldenCompassScreen extends Screen {
             nether.add(waypoint);
         } else if (dimension.equals(Level.END)) {
             end.add(waypoint);
+        } else {
+            return false;
         }
 
-        GoldenCompassComponent updatedData = new GoldenCompassComponent(
-                overworld,
-                nether,
-                end
-        );
+        GoldenCompassComponent updatedData = new GoldenCompassComponent(overworld, nether, end);
 
-        compassStack.set(
-                ModDataComponents.GOLDEN_COMPASS_DATA.get(),
-                updatedData
-        );
+        compassStack.set(ModDataComponents.GOLDEN_COMPASS_DATA.get(), updatedData);
+
+        return true;
     }
 
     @Override
@@ -276,22 +263,10 @@ public class GoldenCompassScreen extends Screen {
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.drawCenteredString(
-                this.font,
-                "Golden Compass",
-                this.width / 2,
-                15,
-                0xFFFFFF
-        );
+        guiGraphics.drawCenteredString(this.font, "Golden Compass", this.width / 2, 15, 0xFFFFFF);
 
         if (!inputError.isEmpty()) {
-            guiGraphics.drawCenteredString(
-                    this.font,
-                    inputError,
-                    this.width / 2,
-                    160,
-                    0xFF5555
-            );
+            guiGraphics.drawCenteredString(this.font, inputError, this.width / 2, 160, 0xFF5555);
         }
     }
 

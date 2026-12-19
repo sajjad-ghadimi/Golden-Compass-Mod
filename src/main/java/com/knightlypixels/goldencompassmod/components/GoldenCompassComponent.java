@@ -45,4 +45,16 @@ public record GoldenCompassComponent(List<Waypoint> overworldWaypoints, List<Way
     public List<Waypoint> getEndList(){
         return endWaypoints;
     }
+
+    public void addToOverworldList(Waypoint waypoint){
+        overworldWaypoints.add(waypoint);
+    }
+
+    public void addToNetherList(Waypoint waypoint){
+        netherWaypoints.add(waypoint);
+    }
+
+    public void addToEndList(Waypoint waypoint){
+        endWaypoints.add(waypoint);
+    }
 }
